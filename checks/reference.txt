@@ -1,0 +1,26 @@
+Verified 280 rows, 560 intervals, 42 main table entries, 14 overview percentages and the additive example.
+Intervals: 360 nodes, 78 pairs including (5,6), 13 positive margins.
+Projection and difference comparison passed.
+J condition number 352.1509666097441
+minimum column diagonal dominance ratio 1.9196566043418168
+d[10] 0.0027523179706764236 sqrt(C[10,10]) 5.140112069363452
+d Mahalanobis norm 0.04478662219762826
+rate 0.35 mean count 9.406496276726358 S/C extreme eigenvalues [ 0.60638397 32.74519432]
+r =      0    power = 0.05000000
+r =  0.001    power = 0.05422640
+r =  0.003    power = 0.06331405
+r =   0.01    power = 0.10138466
+r =   0.03    power = 0.24630430
+r =    0.1    power = 0.69137547
+r =    0.3    power = 0.96985771
+r =      1    power = 0.99967816
+rate 2.0 mean count 53.7514072955792 S/C extreme eigenvalues [0.10611719 5.73040901]
+r =      0    power = 0.05000000
+r =  0.001    power = 0.05072420
+r =  0.003    power = 0.05219225
+r =   0.01    power = 0.05753572
+r =   0.03    power = 0.07452407
+r =    0.1    power = 0.15116316
+r =    0.3    power = 0.42080589
+r =      1    power = 0.88227103
+All deterministic checks passed.

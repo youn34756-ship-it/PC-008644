@@ -9,3 +9,13 @@ I ran `python forecast.py --run 0 --n 600` as a smoke test. The combined score h
 I ran `python validate.py` separately. The independent antenna average matched all entries of the target covariance to within .0125. The Gaussian variance check for the k=10 contrast gave 2.0716364 versus 2.0618648. See validation.txt for all rows. The transfer matrix is ill-conditioned in absolute power units. This motivated checking quadrature refinement and exact mean recovery.
 
 I ran `lake env lean Contrast.lean` using Lean 4.35.0 and Mathlib. The full Mathlib import was slow, so I narrowed imports and followed the real-number module deprecation notice. The final seven local lemmas passed. Only the standard Lean axioms occur (lean_output.txt). This problem has expert verification. No official checker or official verdict exists for this forecast at preparation time.
+
+## 2026-12-20 · Integrated solution and deterministic audit
+
+Starting point: [the original forecast](https://github.com/youn34756-ship-it/PC-008644/commit/bf0cfb91fa5621df95c2db555c02f19bb6abcdc2). The original code, the five raw tables, Lean source, output and selected redacted records are retained.
+
+- Compared the question with Ellis et al., Section II.C, and the spectral-shape discussion in Section 5 of the nanohertz review. Distinguished Gaussian wave coefficients from recovered quadratic powers. Added the finite-noise probability representation and extended the optimal local result to the normalized additive experiment.
+- Derived the relative-spike tail, separated a known template from an unknown amplitude and a free mean spectrum, and recorded which arguments require individual directional data. Added the joint source-count limit and the overlap argument for the specified cross-only weights.
+- Independently evaluated the timing response by the midpoint trigonometric sum and its derivatives. Checked all 360 grid nodes including the two-row unknown-amplitude witness. Added the deterministic critical-limit integration.
+- Compared the main table against the CSVs. The original cross-only energy entry at smooth fraction 0.10 read 0.3499. The raw value in run 0 is 4319/12000, rounded to 0.3599. Corrected the manuscript only. Added an automated check of every displayed energy entry.
+- Ran the deterministic checks in [Verification.md](Verification.md). No new sky draws or new Lean build were used for this integration. Codex assisted with the mathematical development, editing and checks. The original selected trace does not cover this integration.

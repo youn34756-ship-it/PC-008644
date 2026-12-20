@@ -1,29 +1,47 @@
-# PC-8644 · How smooth power dilutes binary spikes
+# PC-8644 · Can frequency-bin fluctuations identify discrete binaries?
 
 Jing-Hong Han · College of Science, China Agricultural University
 
-[Physics Commons question](https://openrsi.foundation/openrsi-physics/#commons/p/PC-8644) · [Derivation, assumptions, tables and sources](Proof.md) · [Raw results](results) · [Research log](log.md)
+[Problem](https://openrsi.foundation/openrsi-physics/commons/p/PC-008644/) · [中文摘要](README.zh.md) · [Main proof and forecasts](Proof.md) · [Infinite-array proofs](Limits.md) · [Verification](Verification.md) · [Results](results) · [Work log](log.md)
 
-For an illustrative 24-year PTA, the covariance-weighted energy of the 13 adjacent-bin contrasts has 75.27% detection probability at zero smooth fraction and 57.07% at 50% smooth fraction. The nominal false-alarm rate is 5%. Each test sees one simulated spectrum. At fixed matched covariance the best contrast test's excess power is asymptotically quadratic in the small binary fraction under the hypotheses in section 1. Even with no smooth component there is no population-independent guarantee.
+**Yes, under a specified population and timing model.** At 5% nominal false-alarm probability, adding a smooth component equal in mean energy to the binary component gives **58.83%** detection probability in an illustrative 24-year array. Each decision uses one recovered spectrum. The test combines the 13 adjacent-bin contrasts using their null covariance. It retains timing noise, interference, the timing fit and frequency leakage.
+
+**Scope.** Proposed full solution of the computational prediction for PC-8644 under the stated model. No official verdict is claimed. The forecasts use a hypothetical design and do not identify the origin of an observed signal.
+
+## What dilution changes
+
+| Smooth fraction | 0% | 10% | 25% | 50% | 75% | 90% | 100% |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [Add smooth power at fixed binary level](results/run3.csv) | 75.65% | 73.45% | 68.77% | 58.83% | 41.63% | 22.67% | 4.97% |
+| [Hold total power fixed](results/run0.csv) | 75.27% | 72.61% | 67.87% | 57.07% | 37.69% | 17.80% | 4.88% |
+
+The final column checks the null, with a normalized limit in the additive case. The two runs use different seeds. At 50% in the additive experiment, the 95% conditional interval is 57.94–59.71% from 7,059 detections in 12,000 held-out trials. The matched null rejected 619 times in 12,000 validation trials.
+
+## Where to find each result
+
+| Question | Answer and derivation |
+|---|---|
+| Can the one-bin second difference distinguish matched spectra after noisy recovery? | [Proof, Sections 1–3](Proof.md). The best test's power is strictly between size and one under the finite-noise assumptions. |
+| How does it depend on the smooth fraction $\eta$? | [Proof, Sections 1 and 3](Proof.md). Exact probability integral at any fraction. Excess covariance scales as $(1-\eta)^2$ under power rescaling. Optimal excess power has that order locally. |
+| How often is a specified upward spike seen? | [Proof, Section 4](Proof.md). The fixed relative threshold of Ellis et al. gives a monotone tail probability under the stated positive-margin condition in the additive power spectrum. |
+| Can an ideal array separate the backgrounds? | [Limits, Sections 1–4](Limits.md). Yes for fixed positive binary fraction and a known matched reference. With unknown amplitude an empty population can set a ceiling. |
+| What if the number of sources grows too? | [Limits, Sections 5–6](Limits.md). For calibrated all-sky contrasts the boundary depends on $N(1-\eta)^2/m$, where $m$ multiplies source count at fixed mean power. The particular cross-only weights retain overlap. |
+
+The fraction alone does not specify a population-independent power curve. An isotropic Gaussian field can have a fluctuating recovered spectrum. A rejection tests the matched Gaussian null and does not uniquely identify binaries among all physical alternatives.
 
 ## Reproduce
 
-Run from the repository root. The reference run used Windows, Python 3.13.7, NumPy 2.3.3 and SciPy 1.16.2. Each default scenario uses 60,000 simulated array realizations, with common random numbers across fractions. Seeds and splits are in the source. No external data files are needed.
+From the repository root with Python 3.12 or 3.13, run the deterministic checks first.
 
 ```sh
 python -m pip install -r requirements.txt
-python forecast.py
-python validate.py
+python verify.py
 ```
 
-The five CSV files contain all 280 pre-defined comparisons and separate pointwise 95% intervals for false alarms and power. The intervals condition on each trained rule and cutoff. The reference diagnostics are in [validation.txt](validation.txt). Different BLAS implementations can change the orientation of simulated eigenmodes and thus some Monte Carlo draws.
+This reads the five tracked CSVs without changing them. [Verification.md](Verification.md) describes the independent timing calculation, the optional full simulation in a separate working directory, pointwise intervals, and the exact scope of the seven [Lean lemmas](Contrast.lean). [Reference outputs](checks/reference.txt) are included.
 
-## Verification
+## Prior work and credit
 
-This is an expert-reviewed computational prediction. There is no official checking program. The optional [Lean file](Contrast.lean) verifies the stated algebra, finite weighted cutoff comparison and transfer of a uniform error to a power bound. The continuous density argument is given in [Proof.md](Proof.md) and the simulations have separate numerical tests. Run the following in a Mathlib project with Lean 4.35.0 and the matching Mathlib version.
+[Huang's #3934](https://github.com/OpenRSI-Foundation/physics-commons/issues/3934) and its single-spectrum follow-up motivate the distinction between identifiability and power on one sky. [Section 5](Proof.md) details the relationship and literature. The present analysis starts with waves and obtains a single-spectrum test after quadratic recovery.
 
-```sh
-lake env lean /path/to/Contrast.lean
-```
-
-[Redacted Codex tool records](trace/events.jsonl) cover selected development, simulation and verification steps. OpenAI Codex assisted in the derivation, implementation and writing. Text and data are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), code under [Apache-2.0](LICENSES/Apache-2.0.txt).
+OpenAI Codex assisted with derivations, code, verification and writing. [Selected redacted development records](trace/events.jsonl) cover the original work. The [log](log.md) describes the later integration. Text and data are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), code under [Apache-2.0](LICENSES/Apache-2.0.txt).
