@@ -9,7 +9,7 @@ if not __debug__:
 
 import forecast
 from scipy.stats import beta
-from checks import critical, grid
+from checks import critical, grid, arrays_check
 
 ROOT = Path(__file__).resolve().parent
 
@@ -75,4 +75,5 @@ if __name__ == "__main__":
     tables()
     grid.main(forecast)
     critical.main()
+    arrays_check.main()
     print("All deterministic checks passed.")

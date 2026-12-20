@@ -4,11 +4,27 @@ Jing-Hong Han · College of Science, China Agricultural University
 
 [Problem](https://openrsi.foundation/openrsi-physics/commons/p/PC-008644/) · [中文摘要](README.zh.md) · [Main proof and forecasts](Proof.md) · [Infinite-array proofs](Limits.md) · [Verification](Verification.md) · [Results](results) · [Work log](log.md)
 
-**Yes, under a specified population and timing model.** At 5% nominal false-alarm probability, adding a smooth component equal in mean energy to the binary component gives **58.83%** detection probability in an illustrative 24-year array. Each decision uses one recovered spectrum. The test combines the 13 adjacent-bin contrasts using their null covariance. It retains timing noise, interference, the timing fit and frequency leakage.
+**Yes, under the specified population and timing model.** A 200-pulsar, 24-year forecast detects a binary component in **88.51%** of held-out spectra when an equal mean smooth power is added. The corresponding false-alarm rate on Gaussian skies is **3.43%**. Each decision uses one recovered spectrum. The procedure projects away a common unknown amplitude including exterior leakage, estimates a scale from the same 15 powers and calibrates the resulting score over the entire amplitude range.
+
+[Finite arrays and proof of the false-alarm bound](Arrays.md) · [200-pulsar counts](results/array200.csv) · [100-pulsar counts](results/array100.csv) · [32-pulsar counts](results/array32.csv)
+
+## Increasing the array size
+
+At 50% added smooth power, each count has denominator 12,000. The array designs use the same cadence, timing noise and source population. The nominal upper level is 5% including calibration randomness. Intervals condition on the calibrated procedure.
+
+| Pulsars | Detections | Detection rate | 95% interval | Gaussian false alarms | False-alarm rate |
+|---:|---:|---:|---:|---:|---:|
+| 32 | 7,855 | 65.46% | 64.60–66.31% | 374 | 3.12% |
+| 100 | 9,733 | 81.11% | 80.40–81.81% | 382 | 3.18% |
+| 200 | 10,621 | 88.51% | 87.92–89.07% | 412 | 3.43% |
+
+For 200 pulsars the same rule gives 95.80%, 88.51%, 74.63% and 48.16% detection at smooth fractions 0%, 50%, 75% and 90% in the additive design. [All seven fractions and the fixed-total control](Arrays.md) include a matched-amplitude benchmark. The physical spectrum shape, timing noise law and relative exterior power are specified. The sizes describe hypothetical arrays. No minimum pulsar count or observational identification is claimed.
 
 **Scope.** Proposed full solution of the computational prediction for PC-8644 under the stated model. No official verdict is claimed. The forecasts use a hypothetical design and do not identify the origin of an observed signal.
 
-## What dilution changes
+## Original 32-pulsar benchmark with a specified amplitude
+
+These are the original matched energy-test runs. The new array comparison uses fresh skies and also reports a scale-adjusted score.
 
 | Smooth fraction | 0% | 10% | 25% | 50% | 75% | 90% | 100% |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -38,12 +54,12 @@ python -m pip install -r requirements.txt
 python verify.py
 ```
 
-This reads the five tracked CSVs without changing them. [Verification.md](Verification.md) describes the independent timing calculation, the optional full simulation in a separate working directory, pointwise intervals, and the exact scope of the seven [Lean lemmas](Contrast.lean). [Reference outputs](checks/reference.txt) are included.
+This checks the five historical and three new CSVs without changing them. [Verification.md](Verification.md) describes the independent timing calculation, the optional full simulation in a separate working directory, pointwise intervals, and the exact scope of the seven [Lean lemmas](Contrast.lean). [Reference outputs](checks/reference.txt) are included.
 
 ## Prior work and credit
 
 [Lamb et al.](https://arxiv.org/abs/2511.09659) and [Kuntz, Smarra and Vaglio](https://arxiv.org/abs/2603.12311) establish the relevant fourth-moment and connected four-pulsar results. Section 1 explains their role in the dilution calculation.
 
-[Huang's #3934](https://github.com/OpenRSI-Foundation/physics-commons/issues/3934) and its single-spectrum follow-up motivate the distinction between identifiability and power on one sky. [Section 5](Proof.md) details the relationship and literature. The present analysis starts with waves and obtains a single-spectrum test after quadratic recovery.
+[Huang's #3934](https://github.com/OpenRSI-Foundation/physics-commons/issues/3934) and its single-spectrum follow-up motivate the distinction between identifiability and power on one sky. [Section 5](Proof.md) details the relationship and literature. The present analysis starts with waves and obtains a single-spectrum test after quadratic recovery. [Allen](https://arxiv.org/abs/2205.05637) and [Allen and Romano](https://arxiv.org/abs/2208.07230) motivate the distinction between sample variance of recovered powers and cosmic variance of HD curve reconstruction.
 
 OpenAI Codex assisted with derivations, code, verification and writing. [Selected redacted development records](trace/events.jsonl) cover the original work. The [log](log.md) describes the later integration. Text and data are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), code under [Apache-2.0](LICENSES/Apache-2.0.txt).

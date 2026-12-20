@@ -27,3 +27,11 @@ The earlier two-center cancellation used a known exterior subtraction. Under a c
 We added the finite-population fourth moments of Lamb et al. and the four-pulsar correlator of Kuntz, Smarra and Vaglio to the main argument. The ideal-array appendix also documents the distinction between an independent-phase model and the exact finite-distance response.
 
 The deterministic grid calculation now carries the exterior bands through the timing projection and tests both corrected combinations at all active nodes. These edits leave the known-spectrum forecast, original CSVs and seven local Lean lemmas unchanged. The original redacted development trace does not cover this revision.
+
+## 2026-12-20 · Finite-array size, unknown amplitude and verification
+
+- Independently checked the Gaussian covariance in physical pulsar coordinates. The original 32-pulsar treatment retains background fluctuations. The auxiliary diagnostic had printed center 9 as 10, now corrected by selecting the frequency label. The stored diagnostic is updated. The error did not enter the main forecasts. Fixed the legacy console labels and added a switch that disables both timing noises.
+- The original five simulations were rerun on Linux. Counts differ from the Windows archive as recorded in Verification.md. An amplitude perturbation check showed that a fixed threshold could reject many more Gaussian skies than expected when the true strain exceeded its reference by 10%.
+- Added 100 and 200 pulsars and a new 32-pulsar control, keeping cadence, time span, noise and source population fixed. For each geometry we compared a matched benchmark with a projected statistic normalized by a scale from the same 15 powers. Here the amplitude uncertainty is limited to a common multiplicative strain factor across the whole GW spectrum.
+- Coupled Gaussian skies over all amplitudes, bounded the quartic ratios on 128 cells and calibrated using independent row ranks. Checked the polynomial representation against direct quadratic powers. Regenerated the three complete new tables using two numerical environments and compared every detection count, false-alarm count and threshold.
+- Codex assisted in the derivation, programming, reruns and writing. No new Lean certification is claimed. The original selected trajectory does not include this extension.

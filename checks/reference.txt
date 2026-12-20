@@ -4,7 +4,7 @@ Exterior: 696 nodes, leakage mismatch enclosed, three projections verified.
 Projection, exterior leakage and difference comparison passed.
 J condition number 352.1509666097441
 minimum column diagonal dominance ratio 1.9196566043418168
-d[10] 0.0027523179706764236 sqrt(C[10,10]) 5.140112069363452
+d[10] 0.0022280114472313047 sqrt(C[10,10]) 5.310723006959191
 d Mahalanobis norm 0.04478662219762826
 rate 0.35 mean count 9.406496276726358 S/C extreme eigenvalues [ 0.60638397 32.74519432]
 r =      0    power = 0.05000000
@@ -24,4 +24,8 @@ r =   0.03    power = 0.07452407
 r =    0.1    power = 0.15116316
 r =    0.3    power = 0.42080589
 r =      1    power = 0.88227103
+P 32 k=10 variance GW, mixed, timing 0.961387668 0.866276664 0.234200435
+P 100 k=10 variance GW, mixed, timing 0.318579019 0.321177063 0.103953772
+P 200 k=10 variance GW, mixed, timing 0.159676608 0.176713279 0.061901654
+Checked 96 forecasts, 192 intervals, the 3 geometries and all 128 calibration cells.
 All deterministic checks passed.

@@ -64,7 +64,9 @@ def main():
     assert np.all(d>0)
     print("J condition number",np.linalg.cond(var))
     print("minimum column diagonal dominance ratio",min(np.diag(var)/(var.sum(0)-np.diag(var))))
-    print("d[10]",d[4],"sqrt(C[10,10])",np.sqrt(C[4,4]))
+    center, = np.flatnonzero(K[1:-1] == 10)
+    assert np.isclose(d[center], 2 - (9/10)**(2/3) - (11/10)**(2/3), atol=1e-13, rtol=0.)
+    print("d[10]", d[center], "sqrt(C[10,10])", np.sqrt(C[center,center]))
     print("d Mahalanobis norm",np.linalg.norm(np.linalg.solve(np.linalg.cholesky(C),d)))
     crit = chi2.isf(.05,D-2)
     assert abs(tail(crit,np.ones(D-2))-.05)<1.e-7

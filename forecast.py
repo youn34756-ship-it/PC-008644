@@ -23,15 +23,26 @@ def sphere(z, a):
     r = np.sqrt(1-z*z)
     return np.stack([r*np.cos(a), r*np.sin(a), z], axis=-1)
 
-idx = np.arange(P)
-pulsars = sphere(1-(2*idx+1)/P, idx*np.pi*(3-np.sqrt(5)))
-sep = np.clip((1-pulsars@pulsars.T)/2, 0, 1)
-np.fill_diagonal(sep, 1)
-hd = .5 + 1.5*sep*np.log(sep) - .25*sep
-np.fill_diagonal(hd, 1.)
-ev, rot = np.linalg.eigh(hd)
-cross = (ev-1)/(ev@(ev-1))
-assert np.isclose(cross.sum(), 0.) and np.isclose(cross@ev, 1.)
+def configure(count):
+    """Set the geometry once per process before running an experiment."""
+    global P, pulsars, hd, ev, rot, cross
+    if count < 2:
+        raise ValueError("Need at least two pulsars")
+    P = count
+    idx = np.arange(P)
+    pulsars = sphere(1-(2*idx+1)/P, idx*np.pi*(3-np.sqrt(5)))
+    sep = np.clip((1-pulsars@pulsars.T)/2, 0, 1)
+    np.fill_diagonal(sep, 1)
+    hd = .5 + 1.5*sep*np.log(sep) - .25*sep
+    np.fill_diagonal(hd, 1.)
+    ev, rot = np.linalg.eigh(hd)
+    cross = (ev-1)/(ev@(ev-1))
+    assert np.isclose(cross.sum(), 0.) and np.isclose(cross@ev, 1.)
+
+
+
+configure(P)
+
 
 def design(nq=24):
     t = (np.arange(M)+.5)/M - .5
@@ -59,6 +70,8 @@ def design(nq=24):
 W, f, dw, R, band, outer, inv, var = design()
 
 def root(c):
+    if not np.any(c):
+        return np.zeros_like(c)
     v,u = np.linalg.eigh(c)
     assert v.min() > -1e-13*v.max()
     return u*np.sqrt(v.clip(0))
@@ -100,10 +113,13 @@ def binaries(rng,n,rate):
         out[sub[ix]] += np.add.reduceat(a,ix,axis=0)
     return out
 
-def experiment(ns, rate, toa, seed, null=False, add=False, uncertain=False):
+def noise_cov(toa, red_amp=.25):
+    return red_amp**2*(band+outer) + (toa*1e-9/amp)**2*(W@W.T)
+
+
+def experiment(ns, rate, toa, seed, null=False, add=False, uncertain=False, red_amp=.25):
     rng = np.random.default_rng(seed)
-    red = .25**2*(band+outer)
-    noise = red + (toa*1e-9/amp)**2*(W@W.T)
+    noise = noise_cov(toa, red_amp)
     Ln, Lout, Lin = map(root,[noise,outer,band])
     # Unit-response, equal-weight autos + cross in the HD eigenbasis.
     # Use fixed weights at the reference sensitivity even when adding power.
@@ -166,9 +182,12 @@ def cp(k,n,d=.05):
     return (beta.ppf(d/2,k,n-k+1) if k else 0.,
             beta.ppf(1-d/2,k+1,n-k) if k<n else 1.)
 
-def analyze(n,rate,toa,add,seed,uncertain=False):
-    h0 = experiment(3*n,rate,toa,seed,True,add,uncertain)
-    h1 = experiment(2*n,rate,toa,seed+1,False,add,uncertain)
+def analyze(n,rate,toa,add,seed,uncertain=False,noiseless=False):
+    if noiseless:
+        toa=0
+    red_amp=0. if noiseless else .25
+    h0 = experiment(3*n,rate,toa,seed,True,add,uncertain,red_amp)
+    h1 = experiment(2*n,rate,toa,seed+1,False,add,uncertain,red_amp)
     rows = []
     for a,mode in enumerate(['calibrated','cross']):
         for j,e in enumerate(eta_grid):
@@ -190,8 +209,8 @@ def analyze(n,rate,toa,add,seed,uncertain=False):
                 fl,fh = cp(fp,n)
                 rows.append([rate,toa,'uncertain' if uncertain else ('add' if add else 'fixed'),mode,e,name,n,
                              fp/n,fl,fh,hit/n,lo,hi])
-                if a==0 and name=='combined':
-                    print(rate,toa,'add' if add else 'fixed',e,
+                if a==0 and name in ('energy','combined'):
+                    print(rate,toa,rows[-1][2],e,mode,name,
                           'FPR %.4f power %.4f [%.4f, %.4f]'%(fp/n,hit/n,lo,hi),flush=True)
     return rows
 
@@ -199,14 +218,20 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--n',type=int,default=12000)
     parser.add_argument('--run',type=int,choices=range(5))
+    parser.add_argument('--pulsars',type=int,default=32)
+    parser.add_argument('--noiseless',action='store_true',help='Turn off both red and white timing noise')
     args = parser.parse_args()
+    configure(args.pulsars)
+    if args.noiseless and args.run not in (0,1,3):
+        parser.error('--noiseless requires --run 0, 1 or 3')
+    suffix = ('_P%d'%P if P!=32 else '') + ('_noiseless' if args.noiseless else '')
     scenarios = [(.35,100,False),(2.,100,False),(.35,400,False),(.35,100,True),(.35,100,False)]
     Path('results').mkdir(exist_ok=True)
     for i,(rate,toa,add) in enumerate(scenarios):
         if args.run is not None and i!=args.run:
             continue
-        results = analyze(args.n,rate,toa,add,864400+5000*i,uncertain=i==4)
-        with open('results/run%d.csv'%i,'w',newline='') as file:
+        results = analyze(args.n,rate,toa,add,864400+5000*i,uncertain=i==4,noiseless=args.noiseless)
+        with open('results/run%d%s.csv'%(i,suffix),'w',newline='') as file:
             writer = csv.writer(file,lineterminator='\n')
             writer.writerow('rate toa_ns regime estimator smooth_fraction test n fpr fpr_lo fpr_hi power lo hi'.split())
             writer.writerows(results)
