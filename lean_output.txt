@@ -1,0 +1,7 @@
+'Contrast.even_part' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Contrast.cumulant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Contrast.response' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Contrast.witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Contrast.threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Contrast.optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Contrast.envelope' depends on axioms: [propext, Classical.choice, Quot.sound]

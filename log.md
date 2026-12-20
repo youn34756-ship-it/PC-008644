@@ -1,0 +1,11 @@
+# Work log
+
+2026-12-20 (UTC). Examined the live problem catalogue and tracker, the accepted contribution list, the references on the question and the earlier #3934. The repeat-spectrum assumption in #3934 motivates testing a single realization. I chose to simulate waves, including the phase sum and a timing fit, because independent additive Gaussian errors on recovered powers would miss their common fluctuations. I use matched mean spectra to avoid rewarding a slope difference. I will evaluate a contrast of recovered energy densities, with the specified unit step, and vary both dilution and sensitivity.
+
+The analysis distinguishes the exact change of a covariance from the rejection probability of a calibrated test. A Gaussian smoothing argument gives a separate bound on what any measurable contrast test can achieve locally.
+
+I ran `python forecast.py --run 0 --n 600` as a smoke test. The combined score had power .7567 at the binary endpoint, but its validation size reached .0917 in one small split. I replaced the smoke output with 12,000 test draws per condition, using `python forecast.py --run i` for i from 0 to 3. I added the fifth experiment (`--run 4`) to sample pulsar-specific calibration error. The four earlier settings keep the same random draws. The calibrated histogram score gave .7399 at zero smooth contribution in run 0. The simpler energy statistic reached .7527. Both are reported, along with the single and scan tests.
+
+I ran `python validate.py` separately. The independent antenna average matched all entries of the target covariance to within .0125. The Gaussian variance check for the k=10 contrast gave 2.0716364 versus 2.0618648. See validation.txt for all rows. The transfer matrix is ill-conditioned in absolute power units. This motivated checking quadrature refinement and exact mean recovery.
+
+I ran `lake env lean Contrast.lean` using Lean 4.35.0 and Mathlib. The full Mathlib import was slow, so I narrowed imports and followed the real-number module deprecation notice. The final seven local lemmas passed. Only the standard Lean axioms occur (lean_output.txt). This problem has expert verification. No official checker or official verdict exists for this forecast at preparation time.
