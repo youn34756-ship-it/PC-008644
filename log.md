@@ -19,3 +19,11 @@ Starting point: [the original forecast](https://github.com/youn34756-ship-it/PC-
 - Independently evaluated the timing response by the midpoint trigonometric sum and its derivatives. Checked all 360 grid nodes including the two-row unknown-amplitude witness. Added the deterministic critical-limit integration.
 - Compared the main table against the CSVs. The original cross-only energy entry at smooth fraction 0.10 read 0.3499. The raw value in run 0 is 4319/12000, rounded to 0.3599. Corrected the manuscript only. Added an automated check of every displayed energy entry.
 - Ran the deterministic checks in [Verification.md](Verification.md). No new sky draws or new Lean build were used for this integration. Codex assisted with the mathematical development, editing and checks. The original selected trace does not cover this integration.
+
+## 2026-12-20 · Unknown normalization, leakage and attribution
+
+The earlier two-center cancellation used a known exterior subtraction. Under a common unknown normalization of the entire spectrum its null mean can be nonzero. We now distinguish known exterior, unknown common scale and separate active/exterior scales. The revised proof includes a scale-uniform bound when one also retains total power. The empty-population ceiling is conditional on the remaining Gaussian law belonging to the null.
+
+We added the finite-population fourth moments of Lamb et al. and the four-pulsar correlator of Kuntz, Smarra and Vaglio to the main argument. The ideal-array appendix also documents the distinction between an independent-phase model and the exact finite-distance response.
+
+The deterministic grid calculation now carries the exterior bands through the timing projection and tests both corrected combinations at all active nodes. These edits leave the known-spectrum forecast, original CSVs and seven local Lean lemmas unchanged. The original redacted development trace does not cover this revision.

@@ -1,6 +1,7 @@
 Verified 280 rows, 560 intervals, 42 main table entries, 14 overview percentages and the additive example.
 Intervals: 360 nodes, 78 pairs including (5,6), 13 positive margins.
-Projection and difference comparison passed.
+Exterior: 696 nodes, leakage mismatch enclosed, three projections verified.
+Projection, exterior leakage and difference comparison passed.
 J condition number 352.1509666097441
 minimum column diagonal dominance ratio 1.9196566043418168
 d[10] 0.0027523179706764236 sqrt(C[10,10]) 5.140112069363452

@@ -74,10 +74,11 @@ def project():
     assert ne > 0 and no > 0
     target = [moments(k) for k in BINS]
     J = iv.zeros(len(BINS))
+    exterior = [F(0) for _ in BINS]
     rows = []
     quad = list(nodes())
     assert len(quad) == ORDER
-    for j, k in enumerate(BINS):
+    for k in range(1, 45):
         for offset, weight in quad:
             f = k + offset
             t1, t2 = moments(f)
@@ -91,9 +92,13 @@ def project():
                 t, tt = target[i]
                 value = 2*((c - ce*tt)**2 + (s - co*t)**2)
                 row.append(value)
-                J[i, j] += scale*value
-            rows.append(row)
-    return J, rows
+                if k in BINS:
+                    J[i, BINS.index(k)] += scale*value
+                else:
+                    exterior[i] += scale*value
+            if k in BINS:
+                rows.append(row)
+    return J, rows, exterior
 
 
 def invert(J):
@@ -121,9 +126,47 @@ def difference(x):
     return [2*x[i] - x[i-1] - x[i+1] for i in range(1, len(x)-1)]
 
 
+def leakage_check(mu, inverse, exterior, responses):
+    """Evaluate A F(V_o) and the three null projections from Limits section 4.
+
+    Each column is normalized by the reference mean at its own center.
+    The source vector excludes the positive source-specific factors.
+    """
+    def normalize(raw):
+        return [x / y for x, y in zip(raw, mu[1:-1], strict=True)]
+
+    def pair(template, h):
+        # Center labels 5 and 6.
+        return template[1]*h[0] - template[0]*h[1]
+
+    def triple(a, b, h):
+        # det[a,b,h] at centers 5, 6, 7
+        return sum((a[(i+1) % 3]*b[(i+2) % 3] - a[(i+2) % 3]*b[(i+1) % 3])*h[i]
+                   for i in range(3))
+
+    d = normalize(difference(mu))
+    leaked = [mu[i]*dot([inverse[i, j] for j in range(15)], exterior)
+              for i in range(15)]
+    o = normalize(difference(leaked))
+    t = [x+y for x, y in zip(d, o, strict=True)]
+    # A pure Gaussian common rescaling would leave a false offset if the
+    # fixed-exterior formula were used in that experiment.
+    residual = pair(d, o)
+    assert F("-0.00127417") < residual < F("-0.00127415")
+    assert 0 in pair(t, t)
+    assert 0 in triple(d, o, d) and 0 in triple(d, o, o)
+    for raw in responses:
+        h = normalize(raw)
+        assert abs(pair(d, h)) > F("3.94e-5")
+        assert abs(pair(t, h)) > F("2.40e-5")
+        assert abs(triple(d, o, h)) > F("1.21e-5")
+    print("Exterior: 696 nodes, leakage mismatch enclosed, three projections verified.")
+    return o
+
+
 def main(model):
     mp.dps, iv.dps = 90, 46
-    J, rows = project()
+    J, rows, exterior = project()
     inverse = invert(J)
     mu = [(F(k)/8)**(F(2)/3) for k in BINS]
     d = difference(mu)
@@ -140,10 +183,15 @@ def main(model):
     assert (0, 1) in pairs and len(pairs) == 78
     print("Intervals: 360 nodes, 78 pairs including (5,6), 13 positive margins.")
 
+    o = leakage_check(mu, inverse, exterior, responses)
+
     # Separate floating-point comparison with the actual forecast design.
     power = (model.R**2).sum(axis=1).reshape(360, 15, 2).mean(2)
     g = -np.diff(power @ model.inv.T, n=2, axis=1)
     for computed, intervals in ((power, rows), (g, responses)):
         centers = np.array([[float(x.mid) for x in row] for row in intervals])
         assert np.max(abs(computed-centers)) < 1e-10*np.max(abs(computed))
-    print("Projection and difference comparison passed.")
+    outer = np.diag(model.outer).reshape(15, 2).mean(1)
+    o_double = -np.diff(model.inv @ outer, n=2) / model.mu[1:-1]
+    assert np.allclose(o_double, [float(x.mid) for x in o], rtol=1e-10, atol=1e-12)
+    print("Projection, exterior leakage and difference comparison passed.")

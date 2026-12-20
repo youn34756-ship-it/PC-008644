@@ -4,12 +4,12 @@ Jing-Hong Han · College of Science, China Agricultural University
 
 [Main solution](Proof.md) · [Checks](Verification.md) · [Overview](README.md)
 
-Keep the span, sampling, timing fit and bins of Section 2 fixed. Take $N$ pulsars, set both white and intrinsic red timing noise to zero and retain the Gaussian exterior leakage. Each decision sees one sky. Detection with probability tending to one and false-alarm probability tending to zero will be called consistent separation. All results use the independent pulsar phases, isotropic directions, uniform polarization and static-wave response specified in [Proof.md](Proof.md). The exact finite-distance response need not have the spatial factorization used below.
+Keep the span, sampling, timing fit and bins of Section 2 fixed. Take $N$ pulsars, set both white and intrinsic red timing noise to zero and retain the Gaussian exterior leakage. Each decision sees one sky. Detection with probability tending to one and false-alarm probability tending to zero will be called consistent separation. All results use the independent pulsar phases, isotropic directions, uniform polarization and static-wave response specified in [Proof.md](Proof.md). The exact finite-distance response need not have the spatial factorization used below. We take the large-array limit within this fixed phase model. The short-wavelength approximation for a fixed pair is not a uniform error estimate as the sky becomes dense. See [Mingarelli and Mingarelli](https://arxiv.org/abs/1806.06979) and [Romano and Allen, Fig. 9](https://arxiv.org/abs/2308.05847).
 
 | Data retained | Assumptions | Conclusion |
 |---|---|---|
 | Calibrated frequency differences | Known matched reference and fixed finite population law | One two-sided difference suffices at every fixed positive binary fraction |
-| Calibrated differences | Unknown template amplitude | Two differences suffice conditional on a responsive source |
+| Calibrated differences | Unknown power normalization | Two centers for one unknown scale, three for separate active and exterior scales, conditional on a responsive source |
 | Exact limiting all-sky vector | Arbitrary class of allowed mean differences | Exact overlap formula |
 | Differences with an additional directional weight | Unknown isotropic Gaussian temporal covariance | Attainable empty-population ceiling |
 | Calibrated differences with growing mean source count | Known matched reference, positive exterior covariance | Separation iff $N b^2/m\to\infty$ |
@@ -110,11 +110,35 @@ $$
 
 A rule must reject with probability at most $\alpha$ on $\mathcal S$ and at most one elsewhere. Taking both upper bounds pointwise attains the result. This specializes [Huang's single-spectrum bound](https://github.com/OpenRSI-Foundation/physics-commons/issues/3934#issuecomment-7873191648) to noiseless limiting contrasts. It does not bound all sequences of rules exploiting shrinking residual fluctuations. Allowing every nonnegative binned mean makes the image all of difference space: solve the second-difference recursion and add a sufficiently large constant. Merely requiring smooth interpolation on a finite grid leaves this issue open. A quantitative curvature restriction instead gives a genuine overlap event.
 
-**Unknown template amplitude.** More generally suppose both $s$ and the allowed null means lie in $a+L$ for a known proper linear subspace $L$. Take $v\perp L$ nonzero and subtract the known offset $a$ from the uncentered vector. The scalar projection has null mean zero, variance $O(1/N)$ for each fixed template and alternative limit $b\sum_j v^\top g_j$. Conditional on a responsive source, a continuous independent power mark makes exact cancellation a probability-zero event. The $N^{-1/4}$ absolute threshold gives pointwise consistency. For a single template of differences $d$, take $d_6(Y_N+d)_5-d_5(Y_N+d)_6$. Each row's normalization can be removed from both $d$ and the corresponding observable with only a common factor in this two-row determinant.
+### Unknown power normalization and exterior leakage
 
-For a continuous frequency density, the projected factor is a real analytic function of frequency for a fixed finite sampling and timing projection. Full row rank of $AJ$ rules out an identically zero factor. Its zero set has measure zero. For a discrete grid this argument would be insufficient. [The interval check](checks/grid.py) verifies nonvanishing for the selected pair at all 360 nodes of the forecast and checks the signs of the template margins for the relative spike rule. A general subspace projection on a discrete grid must be checked separately.
+Use the observable **before** subtracting any unknown leakage. Define
 
-**Additional directional information.** Without any fixed temporal spectrum, suppose the smooth null is still a zero-mean Gaussian field with spatial factor $H$ and a common unknown temporal covariance. Define $w_a=p_a-\bar p$ from pulsar directions and
+$$
+ W_N=A F(M_N),\quad o=A F(V_o),\quad d=A F(V_a)=D\mu,\quad t=d+o .
+$$
+
+In the reference experiment $Y_N=W_N-t$. Here every scale multiplies power. An unknown strain amplitude enters through its square. The transfer $A$ remains fixed. If the null temporal covariance is $\lambda_a V_a+\lambda_o V_o$, the mean of $W_N$ is $\lambda_a d+\lambda_o o$. Three different nuisance models give three different projections.
+
+1. **Known exterior.** For $\lambda_o=1$ and unknown $\lambda_a$, use $d_6(W_N-o)_5-d_5(W_N-o)_6$. This is the earlier two-center formula since $W_N-o=Y_N+d$. A different known exterior uses its actual subtraction.
+2. **Unknown common normalization.** For $\lambda_a=\lambda_o=\lambda$, use $t_6 W_{N,5}-t_5 W_{N,6}$. Applying the known-exterior formula to this null would give mean $(\lambda-1)(d_6 o_5-d_5 o_6)$. The interval calculation gives $-0.00127417<d_6 o_5-d_5 o_6<-0.00127415$. With that incorrect subtraction, for fixed $\lambda\ne 1$ the false-alarm probability of an absolute threshold shrinking to zero would tend to one.
+3. **Two unknown normalizations.** If the scales are independent nuisance parameters, restrict to centers $I=(5,6,7)$ and take $\det[d_I,o_I,(W_N)_I]$. The first two columns are linearly independent by the preceding enclosure. The determinant is a linear contrast in the third column and its expectation vanishes for every pair of scales.
+
+**Proof of separation.** Each statistic is $R_N=v^\top(W_N-a)$ for fixed $v$ orthogonal to the unknown template directions and known offset $a$. With $Q_v=\sum_i v_i Q_i$, the Gaussian null gives zero mean and variance $2\operatorname{tr}(Q_v V Q_v V)/N$ at temporal covariance $V$. For any fixed allowed Gaussian part of the alternative and a finite population, Section 3 gives the limit $b\sum_j v^\top g_j$. Conditional on at least one responsive source and $b>0$, an independent continuous power mark makes exact cancellation a probability-zero event. Thus the absolute threshold $N^{-1/4}$ gives pointwise consistency. Equivalently one can project off any known proper affine nuisance space if the projected single-source response is nonzero almost surely.
+
+For a continuous frequency density, after factoring out the positive mark, inclination and frequency weights, the response is a real analytic function of frequency for the fixed finite sampling and timing projection. Full row rank of $AJ$ rules out an identically zero projection for nonzero $v$. Its zero set has measure zero. This does not settle a discrete grid. [The interval check](checks/grid.py) uses all 696 exterior nodes to compute $o$ and all 360 active nodes to check visibility. For $h_j=A F(R_j R_j^\top)$ with the positive source factors removed, the absolute projections in cases 1, 2 and 3 are respectively greater than $3.94\times10^{-5}$, $2.40\times10^{-5}$ and $1.21\times10^{-5}$ on the grid. These bounds do not imply a lower bound on physical source brightness.
+
+**Optional uniform control.** For cases 2 and 3, one additional observable gives a uniform false-alarm bound. Use $U_N=\operatorname{tr}M_N$ and reject if $U_N>0$ and $|R_N|/U_N>N^{-1/4}$. Under a null with $V\ne0$, the mean of $U_N$ is $\operatorname{tr}V$, its variance is at most $2(\operatorname{tr}V)^2/N$, and the variance of $R_N$ is at most $2\|Q_v\|_{\rm op}^2(\operatorname{tr}V)^2/N$. Split at $U_N=\operatorname{tr}V/2$ and use Chebyshev twice. The false-alarm probability is at most
+
+$$
+ \min\{1,\ 8/N+8\|Q_v\|_{\rm op}^2/\sqrt N\}.
+$$
+
+The zero field is accepted by definition. For each fixed responsive alternative $U_N$ is tight by its bounded mean and the projected limit is almost surely nonzero, giving conditional power tending to one. The unnormalized pointwise argument uses the differences alone.
+
+### Additional directional information
+
+Without any fixed temporal spectrum, suppose the smooth null is still a zero-mean Gaussian field with spatial factor $H$ and a common unknown temporal covariance. Define $w_a=p_a-\bar p$ from pulsar directions and
 
 $$
 T_N=N^{-1}\sum_a w_a q(Z_a)^\top .
@@ -143,9 +167,11 @@ $$
 
 Expand the square using $\sum_a w_a=0$. The mean absolute row norm is tight. The maximum divided by $N$ tends to zero in probability by conditional fourth moments for $P_a$, a union bound and the average absolute replacement bound. Hence $\sum_a\|q_a\|^2=o_P(N^2)$, and the permutation critical value tends to zero. Conditional power tends to one on the responsive event.
 
-**Empty populations.** Suppose every source responds almost surely and the remaining Gaussian field when $M=0$ is an allowed null. Even a full-data level-$\alpha$ rule has power at most $1-(1-\alpha)\Pr(M=0)$ by conditioning. The directional test attains it in the limit. For the unknown template case the scalar test above attains the same limit at pointwise asymptotic size by rejecting with independent probability $\alpha$ first, otherwise applying the threshold.
+### Empty populations
 
-For $b>0$, rescaling the powers of a Poisson population of mean $\Lambda$ leaves empty probability $e^{-\Lambda}$. Retaining each source independently with probability $b$ at unchanged power gives empty probability $e^{-b\Lambda}$. These mechanisms have identical mean binary power but different optimal curves. At $b=0$ the alternative is the null. The fixed-reference proof in Section 2 permits a different answer because there the mean shift on an empty configuration is detectable. If the remaining Gaussian field is outside the specified null family, the empty-population ceiling does not apply.
+Suppose every source responds almost surely and the remaining Gaussian field when $M=0$ is an allowed null. Even a full-data level-$\alpha$ rule has power at most $1-(1-\alpha)\Pr(M=0)$ by conditioning. The directional test attains it in the limit. For the unknown template case the scalar test above attains the same limit at pointwise asymptotic size by rejecting with independent probability $\alpha$ first, otherwise applying the threshold.
+
+For $b>0$, rescaling the powers of a Poisson population of mean $\Lambda$ leaves empty probability $e^{-\Lambda}$. Retaining each source independently with probability $b$ at unchanged power gives empty probability $e^{-b\Lambda}$. These mechanisms have identical mean binary power but different optimal curves. At $b=0$ the alternative is the null. Check the empty-event assumption separately. With $V_o+(1-b)V_a$ on the empty event, cases 1 and 3 include that covariance when zero active power is allowed. In case 2 the projected empty mean equals $-b(t_6 d_5-t_5 d_6)\ne0$. In that experiment one can also detect the changed spectral balance of an empty band. Counting such rejections as individual source detections would be misleading. The fixed-reference proof in Section 2 permits a different answer because there the mean shift on an empty configuration is detectable. If the remaining Gaussian field is outside the specified null family, the empty-population ceiling does not apply.
 
 ## 5. Increasing both source count and pulsar count
 
@@ -158,7 +184,7 @@ Return to known matched mean and the calibrated all-sky vector. In the exact mod
 $$
 \mathbb E(Y_{N,i}-Y'_{N,i})^2
  =2C_{ii}\delta_N/N+
- (b^2/m)\int\mathbb E_{\rm phase}[g_{N,i}(z)-g_{N,i}(u)]^2d\nu.
+ (b^2/m)\int\mathbb E_{\rm phase}\!\left[(g_{N,i}(z)-g_{N,i}(u))^2\right]d\nu.
 $$
 
 Indeed the paired cross term has factor $\operatorname{tr}((2H)^{-1})/N=1-\delta_N$, and a single jump's fourth power scales by $m(\sqrt{b/m})^4$. Thus the error is $o_{L^2}(N^{-1/2}+b/\sqrt m)$ by Section 3.

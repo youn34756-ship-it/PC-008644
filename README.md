@@ -24,7 +24,7 @@ The final column checks the null, with a normalized limit in the additive case. 
 | Can the one-bin second difference distinguish matched spectra after noisy recovery? | [Proof, Sections 1–3](Proof.md). The best test's power is strictly between size and one under the finite-noise assumptions. |
 | How does it depend on the smooth fraction $\eta$? | [Proof, Sections 1 and 3](Proof.md). Exact probability integral at any fraction. Excess covariance scales as $(1-\eta)^2$ under power rescaling. Optimal excess power has that order locally. |
 | How often is a specified upward spike seen? | [Proof, Section 4](Proof.md). The fixed relative threshold of Ellis et al. gives a monotone tail probability under the stated positive-margin condition in the additive power spectrum. |
-| Can an ideal array separate the backgrounds? | [Limits, Sections 1–4](Limits.md). Yes for fixed positive binary fraction and a known matched reference. With unknown amplitude an empty population can set a ceiling. |
+| Can an ideal array separate the backgrounds? | [Limits, Sections 1–4](Limits.md). Yes for fixed positive binary fraction and a known matched reference. For unknown power scales, project the full template including leakage. An empty population sets a ceiling only if it gives an allowed null. |
 | What if the number of sources grows too? | [Limits, Sections 5–6](Limits.md). For calibrated all-sky contrasts the boundary depends on $N(1-\eta)^2/m$, where $m$ multiplies source count at fixed mean power. The particular cross-only weights retain overlap. |
 
 The fraction alone does not specify a population-independent power curve. An isotropic Gaussian field can have a fluctuating recovered spectrum. A rejection tests the matched Gaussian null and does not uniquely identify binaries among all physical alternatives.
@@ -41,6 +41,8 @@ python verify.py
 This reads the five tracked CSVs without changing them. [Verification.md](Verification.md) describes the independent timing calculation, the optional full simulation in a separate working directory, pointwise intervals, and the exact scope of the seven [Lean lemmas](Contrast.lean). [Reference outputs](checks/reference.txt) are included.
 
 ## Prior work and credit
+
+[Lamb et al.](https://arxiv.org/abs/2511.09659) and [Kuntz, Smarra and Vaglio](https://arxiv.org/abs/2603.12311) establish the relevant fourth-moment and connected four-pulsar results. Section 1 explains their role in the dilution calculation.
 
 [Huang's #3934](https://github.com/OpenRSI-Foundation/physics-commons/issues/3934) and its single-spectrum follow-up motivate the distinction between identifiability and power on one sky. [Section 5](Proof.md) details the relationship and literature. The present analysis starts with waves and obtains a single-spectrum test after quadratic recovery.
 
