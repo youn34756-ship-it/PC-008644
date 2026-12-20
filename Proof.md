@@ -4,6 +4,8 @@ Jing-Hong Han, College of Science, China Agricultural University
 
 ## Answer and scope
 
+**Scope of the simulation.** The population in Section 2 is illustrative. [The separate reconstruction from Ellis et al.](ellis/README.md) uses published power distributions. The array percentages below and the moment assumptions in the wave analysis cannot be transferred to that population without further work.
+
 **Answer.** A test of one recovered spectrum can detect finite binary populations more often than it falsely rejects a matched smooth Gaussian background. The strength of the effect depends on the population, the noise and the decision rule. In the original 32-pulsar **added smooth power** experiment the joint test detects 7,059 of 12,000 held-out spectra at a smooth fraction of one half. The corresponding null count is 619 of 12,000. The pointwise 95% conditional interval for power is 57.94–59.71% ([run 3](results/run3.csv)). This is a prospective experiment, with no inference of an observed astrophysical fraction.
 
 The problem's observable is $2\Omega_i-\Omega_{i-1}-\Omega_{i+1}$. All fractions refer to ensemble mean gravitational-wave energy in the active band, before timing noise. Keep the observing span and bin spacing fixed. The null and alternative at each fraction have identical total mean spectra and second moments. This prevents a fitted slope or amplitude difference from answering the question for us.

@@ -35,3 +35,10 @@ The deterministic grid calculation now carries the exterior bands through the ti
 - Added 100 and 200 pulsars and a new 32-pulsar control, keeping cadence, time span, noise and source population fixed. For each geometry we compared a matched benchmark with a projected statistic normalized by a scale from the same 15 powers. Here the amplitude uncertainty is limited to a common multiplicative strain factor across the whole GW spectrum.
 - Coupled Gaussian skies over all amplitudes, bounded the quartic ratios on 128 cells and calibrated using independent row ranks. Checked the polynomial representation against direct quadratic powers. Regenerated the three complete new tables using two numerical environments and compared every detection count, false-alarm count and threshold.
 - Codex assisted in the derivation, programming, reruns and writing. No new Lean certification is claimed. The original selected trajectory does not include this extension.
+
+## 2026-12-20 · Reproduction from the cited papers
+
+- Checked the PC-8644 source list, the two Ellis et al. arXiv papers and their source archives. Used the environmental marginal densities at the published best fit. Retained the earlier timing-array forecasts only as illustrative simulations.
+- Extracted the original comparison curve separately. Found 12 plotted locations and an unresolved difference from integrating Eq. (6). Preserved this mismatch without tuning. Recorded the sensitivity to the different band powers obtained from the methods paper's Figs. 1 and 6.
+- Computed marginal and overlapping spike probabilities under six published smooth shapes. Checked the transfers by enumeration and a separate million-draw calculation. Evaluated the corrected NANOGrav HD marginals separately with a dependence bound.
+- Codex assisted with source retrieval, code, checks and writing. The earlier trace predates this work. No new Lean or official validation is claimed. The commands and pinned sources are in [the reproduction notes](ellis/README.md).

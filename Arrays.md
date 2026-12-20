@@ -1,5 +1,7 @@
 # How much does increasing the array size help?
 
+This archived comparison uses the illustrative population in Section 2 of the main analysis. For the published Ellis et al. population, see the [source-based calculation and its limits](ellis/README.md).
+
 [Problem](https://openrsi.foundation/openrsi-physics/commons/p/PC-008644/) · [Main analysis](Proof.md) · [Ideal limit](Limits.md) · [Code](arrays.py) · [Checks](checks/arrays_check.py)
 
 **At equal binary and added smooth power**, the unknown-amplitude procedure below detects 10,621 of 12,000 independent 200-pulsar spectra, with one spectrum per decision. The corresponding Gaussian control has 412 false alarms out of 12,000. The thresholds are calibrated at a nominal upper level of 5%. Increasing the array size helps in this forecast. No array size is a universal detection threshold.

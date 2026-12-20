@@ -4,7 +4,17 @@ Jing-Hong Han · College of Science, China Agricultural University
 
 [Problem](https://openrsi.foundation/openrsi-physics/commons/p/PC-008644/) · [中文摘要](README.zh.md) · [Main proof and forecasts](Proof.md) · [Infinite-array proofs](Limits.md) · [Verification](Verification.md) · [Results](results) · [Work log](log.md)
 
-**Yes, under the specified population and timing model.** A 200-pulsar, 24-year forecast detects a binary component in **88.51%** of held-out spectra when an equal mean smooth power is added. The corresponding false-alarm rate on Gaussian skies is **3.43%**. Each decision uses one recovered spectrum. The procedure projects away a common unknown amplitude including exterior leakage, estimates a scale from the same 15 powers and calibrates the resulting score over the entire amplitude range.
+## Published SMBH population
+
+**Partial reproduction.** [Ellis et al.](https://arxiv.org/pdf/2308.08546v2#page=3) give an environmentally driven binary baseline. Their Fig. 2 implies 3.62 expected spikes across the 12 plotted interior bins. Applying their Eq. (6) to the [published densities](https://arxiv.org/pdf/2306.17021v4#page=9) gives 4.01. The per-bin difference remains unresolved. We preserve both results.
+
+[Reconstruction and dilution curves](ellis/README.md) · [中文复核](ellis/README.zh.md) · [Bin-by-bin comparison](ellis/results/comparison.csv) · [Six smooth spectra](ellis/results/dilution.csv)
+
+These calculations concern intrinsic spikes. An independent check of corrected NANOGrav posteriors concerns the observed spectrum. Neither calculation calibrates the detection power of a timing array for the Ellis population. This part of PC-8644 remains open here.
+
+## Earlier simulations with an illustrative binary population
+
+The following results use the separate Poisson and brightness model in [Section 2](Proof.md). The 200-pulsar, 24-year forecast detects a binary component in **88.51%** of held-out spectra when an equal mean smooth power is added. The corresponding false-alarm rate on Gaussian skies is **3.43%**. These percentages apply only to that simulation. Each decision uses one recovered spectrum. The procedure projects away a common unknown amplitude including exterior leakage, estimates a scale from the same 15 powers and calibrates the resulting score over the entire amplitude range.
 
 [Finite arrays and proof of the false-alarm bound](Arrays.md) · [200-pulsar counts](results/array200.csv) · [100-pulsar counts](results/array100.csv) · [32-pulsar counts](results/array32.csv)
 
@@ -20,7 +30,7 @@ At 50% added smooth power, each count has denominator 12,000. The array designs 
 
 For 200 pulsars the same rule gives 95.80%, 88.51%, 74.63% and 48.16% detection at smooth fractions 0%, 50%, 75% and 90% in the additive design. [All seven fractions and the fixed-total control](Arrays.md) include a matched-amplitude benchmark. The physical spectrum shape, timing noise law and relative exterior power are specified. The sizes describe hypothetical arrays. No minimum pulsar count or observational identification is claimed.
 
-**Scope.** Proposed full solution of the computational prediction for PC-8644 under the stated model. No official verdict is claimed. The forecasts use a hypothetical design and do not identify the origin of an observed signal.
+**Scope.** The forecasts use a hypothetical design and do not identify the origin of an observed signal. No official verdict is claimed.
 
 ## Original 32-pulsar benchmark with a specified amplitude
 
